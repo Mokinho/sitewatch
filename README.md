@@ -9,6 +9,10 @@ The demo runs the React dashboard in your browser against sample data, so nothin
 
 ![SiteWatch dashboard](docs/dashboard.png)
 
+| Site detail | Mobile |
+| --- | --- |
+| ![Site detail](docs/site-detail.png) | ![Mobile](docs/mobile.png) |
+
 ---
 
 ## Why I built it
