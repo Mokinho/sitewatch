@@ -100,7 +100,7 @@ class SiteApiTest extends TestCase
 
         $this->getJson("/api/sites/{$site->id}")
             ->assertOk()
-            ->assertJsonPath('data.uptime_24h', 75.0)
+            ->assertJsonPath('data.uptime_24h', 75)
             ->assertJsonPath('data.avg_response_ms_24h', 200);
     }
 
