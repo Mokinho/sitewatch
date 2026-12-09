@@ -152,6 +152,18 @@ export function createDemoApi(): Api {
   return {
     isDemo: true,
 
+    async meta() {
+      return { intervals: [1, 5, 15, 30, 60], default_interval: 5, max_sites: 10 }
+    },
+
+    async register() {
+      throw new ApiError('Sign-up isn’t available in the demo.', 422, { email: ['Create a real account from the sign-in page.'] })
+    },
+
+    async resendVerification() {
+      return { message: 'Not needed in the demo.' }
+    },
+
     async login(email, password) {
       await wait()
       if (email.trim().toLowerCase() !== DEMO_USER.email || password !== DEMO_PASSWORD) {

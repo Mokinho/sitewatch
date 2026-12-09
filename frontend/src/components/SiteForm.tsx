@@ -1,18 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, type Site, type SiteInput } from '../api'
 
-const INTERVALS = [1, 5, 15, 30, 60]
-
 interface Props {
+  intervals: number[]
+  defaultInterval: number
   site?: Site
   onSubmit: (input: SiteInput) => Promise<void>
   onCancel: () => void
 }
 
-export function SiteForm({ site, onSubmit, onCancel }: Props) {
+export function SiteForm({ intervals, defaultInterval, site, onSubmit, onCancel }: Props) {
   const [name, setName] = useState(site?.name ?? '')
   const [url, setUrl] = useState(site?.url ?? 'https://')
-  const [interval, setInterval] = useState(site?.check_interval_minutes ?? 5)
+  const [interval, setInterval] = useState(site?.check_interval_minutes ?? defaultInterval)
   const [active, setActive] = useState(site?.is_active ?? true)
   const [errors, setErrors] = useState<Record<string, string[]>>({})
   const [saving, setSaving] = useState(false)
@@ -45,7 +45,7 @@ export function SiteForm({ site, onSubmit, onCancel }: Props) {
       <label className="field">
         <span>Check every</span>
         <select value={interval} onChange={(e) => setInterval(Number(e.target.value))}>
-          {INTERVALS.map((m) => (
+          {Array.from(new Set([...intervals, ...(site ? [site.check_interval_minutes] : [])])).sort((a, b) => a - b).map((m) => (
             <option key={m} value={m}>{m === 60 ? '1 hour' : `${m} minute${m > 1 ? 's' : ''}`}</option>
           ))}
         </select>

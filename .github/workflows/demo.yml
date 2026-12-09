@@ -1,4 +1,4 @@
-name: Deploy demo to GitHub Pages
+name: Deploy dashboard to GitHub Pages
 
 on:
   push:
@@ -34,7 +34,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - run: npm ci
-      - run: npm run build:demo
+      - run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.SITEWATCH_API_URL || 'https://sitewatch-api.onrender.com/api' }}
 
       - uses: actions/configure-pages@v6
 

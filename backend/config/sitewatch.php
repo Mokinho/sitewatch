@@ -25,7 +25,28 @@ return [
     /*
     | Allowed check intervals, in minutes.
     */
-    'intervals' => [1, 5, 15, 30, 60],
+    'intervals' => array_map('intval', explode(',', env('SITEWATCH_INTERVALS', '1,5,15,30,60'))),
+
+    /*
+    | Interval used when a new site doesn't specify one (must be in `intervals`).
+    */
+    'default_interval' => (int) env('SITEWATCH_DEFAULT_INTERVAL', 5),
+
+    /*
+    | How many sites one account may monitor.
+    */
+    'max_sites' => (int) env('SITEWATCH_MAX_SITES', 5),
+
+    /*
+    | Optional shared secret for GET /api/cron/run (leave empty to allow any caller —
+    | the endpoint only checks sites that are already due, so extra calls are harmless).
+    */
+    'cron_token' => env('SITEWATCH_CRON_TOKEN'),
+
+    /*
+    | Where the React dashboard lives (used for email-verification redirects).
+    */
+    'frontend_url' => rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/'),
 
     'user_agent' => 'SiteWatch/1.0 (+https://github.com/Mokinho/sitewatch)',
 ];

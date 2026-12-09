@@ -21,8 +21,13 @@ class AuthController extends Controller
         ]);
 
         $user = User::create($data);
+        $user->sendEmailVerificationNotification();
 
-        return response()->json($this->tokenPayload($user), 201);
+        return response()->json([
+            'message' => 'Account created. Check your email for a link to confirm your address.',
+            'email' => $user->email,
+            'verification_required' => true,
+        ], 201);
     }
 
     public function login(Request $request): JsonResponse
@@ -36,6 +41,14 @@ class AuthController extends Controller
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages(['email' => 'These credentials do not match our records.']);
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            return response()->json([
+                'message' => 'Please confirm your email address first — check your inbox for the link.',
+                'verification_required' => true,
+                'email' => $user->email,
+            ], 403);
         }
 
         return response()->json($this->tokenPayload($user));

@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'demo@sitewatch.test'],
             ['name' => 'Demo User', 'password' => 'password'],
         );
+        $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now()])->save();
 
         $sites = [
             ['name' => 'Laravel', 'url' => 'https://laravel.com', 'base' => 180],

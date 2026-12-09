@@ -59,6 +59,31 @@ class SiteApiTest extends TestCase
             ->assertJsonValidationErrors('url');
     }
 
+    public function test_an_account_is_limited_to_the_configured_number_of_sites(): void
+    {
+        Queue::fake();
+        config(['sitewatch.max_sites' => 2]);
+        Site::factory()->for($this->user)->count(2)->create();
+
+        $this->postJson('/api/sites', ['name' => 'Third', 'url' => 'https://third.example.com'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['url' => 'up to 2 sites']);
+    }
+
+    public function test_a_new_site_gets_the_default_interval(): void
+    {
+        Queue::fake();
+        config(['sitewatch.intervals' => [15, 30, 60], 'sitewatch.default_interval' => 15]);
+
+        $this->postJson('/api/sites', ['name' => 'Shop', 'url' => 'https://shop.example.com'])
+            ->assertCreated()
+            ->assertJsonPath('data.check_interval_minutes', 15);
+
+        $this->postJson('/api/sites', ['name' => 'Fast', 'url' => 'https://fast.example.com', 'check_interval_minutes' => 1])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('check_interval_minutes');
+    }
+
     public function test_users_only_see_their_own_sites(): void
     {
         Site::factory()->for($this->user)->create(['name' => 'Mine']);

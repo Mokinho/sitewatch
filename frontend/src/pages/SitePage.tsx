@@ -8,6 +8,7 @@ import { SslCell } from '../components/SiteTable'
 import { StatusBadge } from '../components/StatusBadge'
 import { formatDuration, formatMs, formatUptime, intervalLabel, timeAgo } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
+import { useMeta } from '../lib/useMeta'
 
 export function SitePage() {
   const id = Number(useParams().id)
@@ -16,6 +17,7 @@ export function SitePage() {
   const checks = useAsync(() => api.checks(id, 24), [id])
   const incidents = useAsync(() => api.incidents(id), [id])
   const dns = useAsync(() => api.dns(id), [id])
+  const meta = useMeta()
   const [editing, setEditing] = useState(false)
   const [checking, setChecking] = useState(false)
 
@@ -117,7 +119,7 @@ export function SitePage() {
 
       {editing && (
         <Modal title="Edit site" onClose={() => setEditing(false)}>
-          <SiteForm site={s} onSubmit={save} onCancel={() => setEditing(false)} />
+          <SiteForm intervals={meta.intervals} defaultInterval={meta.default_interval} site={s} onSubmit={save} onCancel={() => setEditing(false)} />
           <button className="btn btn-danger-link" onClick={() => void remove()}>Stop monitoring this site</button>
         </Modal>
       )}

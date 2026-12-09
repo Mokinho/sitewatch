@@ -62,6 +62,19 @@ export interface SiteInput {
   is_active?: boolean
 }
 
+export interface Meta {
+  intervals: number[]
+  default_interval: number
+  max_sites: number
+}
+
+export interface RegisterInput {
+  name: string
+  email: string
+  password: string
+  password_confirmation: string
+}
+
 export interface AuthResult {
   token: string
   user: User
@@ -70,6 +83,9 @@ export interface AuthResult {
 /** Everything the dashboard needs from a backend — real API or in-browser demo. */
 export interface Api {
   readonly isDemo: boolean
+  meta(): Promise<Meta>
+  register(input: RegisterInput): Promise<{ message: string; email: string }>
+  resendVerification(email: string): Promise<{ message: string }>
   login(email: string, password: string): Promise<AuthResult>
   logout(): Promise<void>
   me(): Promise<User>
@@ -91,6 +107,7 @@ export class ApiError extends Error {
     message: string,
     public status: number,
     public errors: Record<string, string[]> = {},
+    public data: Record<string, unknown> = {},
   ) {
     super(message)
   }

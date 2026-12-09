@@ -133,3 +133,17 @@ code, .mono { font-family: 'SF Mono', ui-monospace, Menlo, monospace; font-size:
 @media (prefers-reduced-motion: reduce) {
   .badge-down .dot, .skeleton { animation: none; }
 }
+
+.divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: var(--muted); font-size: 13px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.notice { margin: 0 0 4px; padding: 12px 14px; border-radius: 12px; background: #f5f5f7; font-size: 14px; line-height: 1.45; }
+.notice-good { background: var(--good-bg); color: var(--good); font-weight: 500; margin-bottom: 16px; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+.link-light { color: #2997ff; }
+.btn-link { display: block; text-align: center; margin-top: 18px; }
+.btn-link:hover { text-decoration: none; }
+.check-circle { width: 52px; height: 52px; border-radius: 50%; background: #34c759; color: #fff; font-size: 26px; line-height: 52px; text-align: center; font-weight: 600; margin-bottom: 18px; }
+.wake { display: flex; align-items: center; gap: 10px; margin: 16px 0; padding: 12px 14px; border-radius: 12px; background: #eef5ff; color: #0059b3; font-size: 14px; line-height: 1.4; }
+.spinner { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(0, 89, 179, 0.25); border-top-color: #0059b3; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

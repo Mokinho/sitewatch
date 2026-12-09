@@ -14,6 +14,10 @@ class SiteRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->isMethod('post') && ! $this->has('check_interval_minutes')) {
+            $this->merge(['check_interval_minutes' => config('sitewatch.default_interval')]);
+        }
+
         if ($this->filled('url')) {
             $this->merge(['url' => rtrim(trim((string) $this->input('url')), '/')]);
         }
@@ -39,11 +43,21 @@ class SiteRequest extends FormRequest
         ];
     }
 
+    public function after(): array
+    {
+        return [function ($validator) {
+            $max = config('sitewatch.max_sites');
+            if ($this->isMethod('post') && $this->user()->sites()->count() >= $max) {
+                $validator->errors()->add('url', "You can monitor up to {$max} sites. Remove one to add another.");
+            }
+        }];
+    }
+
     public function messages(): array
     {
         return [
             'url.unique' => 'You are already monitoring this URL.',
-            'check_interval_minutes.in' => 'Choose an interval of 1, 5, 15, 30 or 60 minutes.',
+            'check_interval_minutes.in' => 'Choose an interval of '.implode(', ', config('sitewatch.intervals')).' minutes.',
         ];
     }
 }

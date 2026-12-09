@@ -4,8 +4,7 @@
 
 SiteWatch checks a list of websites on a schedule, records every result, opens an incident and emails you the moment a site goes down, and emails again when it recovers. The dashboard shows uptime, response-time history, SSL certificate expiry and DNS records for each site.
 
-**▶ [Try the live demo](https://mokinho.github.io/sitewatch/)** — sign in with `demo@sitewatch.test` / `password`.
-The demo runs the React dashboard in your browser against sample data, so nothing is stored.
+**▶ [Open SiteWatch](https://mokinho.github.io/sitewatch/)** — create a free account with any email (up to 5 sites), or click **Try the demo** to explore with sample data, no sign-up.
 
 ![SiteWatch dashboard](docs/dashboard.png)
 
@@ -96,6 +95,18 @@ All endpoints are under `/api` and return JSON. Everything except `register` and
 | `GET` | `/sites/{id}/checks?hours=24` | Check history |
 | `GET` | `/sites/{id}/incidents` | Incident history |
 | `GET` | `/sites/{id}/dns` | Current DNS records |
+
+## Live deployment (free tier)
+
+| Piece | Runs on |
+| --- | --- |
+| React dashboard | GitHub Pages (`.github/workflows/demo.yml`) |
+| Laravel API | Render free web service, Docker (`render.yaml`, `backend/Dockerfile`) |
+| Database | Neon serverless Postgres |
+| Scheduler | GitHub Actions every 15 min → `GET /api/cron/run` (`.github/workflows/scheduler.yml`) |
+| Email | Brevo HTTPS API via a small custom Laravel mail transport (`app/Mail/BrevoTransport.php`) — Render's free tier blocks SMTP |
+
+Free-tier trade-offs, on purpose: the API sleeps after 15 idle minutes (the dashboard shows a "waking up" message), checks run every 15 minutes rather than every minute, and each account can monitor 5 sites. New accounts confirm their email before they can sign in.
 
 ## Run it locally
 

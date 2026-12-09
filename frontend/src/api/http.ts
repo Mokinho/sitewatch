@@ -1,4 +1,5 @@
-import { ApiError, type Api, type AuthResult, type Check, type DnsRecord, type Incident, type Site, type SiteInput, type Summary, type User } from './types'
+import { ApiError, type Api, type AuthResult, type Check, type DnsRecord, type Incident, type Meta, type RegisterInput, type Site, type SiteInput, type Summary, type User } from './types'
+import { slowRequest } from '../lib/slow'
 
 const TOKEN_KEY = 'sitewatch.token'
 
@@ -24,7 +25,11 @@ export const tokenStore = {
 export function createHttpApi(baseUrl: string): Api {
   async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const token = tokenStore.get()
-    const res = await fetch(`${baseUrl}${path}`, {
+    // Free hosting sleeps when idle; if a request is slow, tell the UI it's waking up.
+    const slowTimer = window.setTimeout(() => slowRequest.start(), 3500)
+    let res: Response
+    try {
+      res = await fetch(`${baseUrl}${path}`, {
       ...init,
       headers: {
         Accept: 'application/json',
@@ -33,13 +38,19 @@ export function createHttpApi(baseUrl: string): Api {
         ...init.headers,
       },
     })
+    } catch {
+      throw new ApiError('Could not reach the SiteWatch server. Please try again in a moment.', 0)
+    } finally {
+      window.clearTimeout(slowTimer)
+      slowRequest.stop()
+    }
 
     if (res.status === 204) return undefined as T
 
     const body = await res.json().catch(() => ({}))
     if (!res.ok) {
       if (res.status === 401) tokenStore.set(null)
-      throw new ApiError(body.message ?? `Request failed (${res.status})`, res.status, body.errors)
+      throw new ApiError(body.message ?? `Request failed (${res.status})`, res.status, body.errors, body)
     }
     return body as T
   }
@@ -51,6 +62,9 @@ export function createHttpApi(baseUrl: string): Api {
 
   return {
     isDemo: false,
+    meta: () => request<Meta>('/meta'),
+    register: (input: RegisterInput) => request<{ message: string; email: string }>('/register', send('POST', input)),
+    resendVerification: (email) => request<{ message: string }>('/email/resend', send('POST', { email })),
     login: (email, password) => request<AuthResult>('/login', send('POST', { email, password })),
     logout: async () => {
       await request('/logout', send('POST'))

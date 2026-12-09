@@ -6,11 +6,15 @@ import { SiteTable } from '../components/SiteTable'
 import { SummaryTiles } from '../components/SummaryTiles'
 import { useAsync } from '../lib/useAsync'
 import { usePolling } from '../lib/usePolling'
+import { useMeta } from '../lib/useMeta'
 
 export function DashboardPage() {
   const sites = useAsync(() => api.sites())
   const summary = useAsync(() => api.summary())
   const [adding, setAdding] = useState(false)
+  const meta = useMeta()
+  const count = sites.data?.length ?? 0
+  const atLimit = count >= meta.max_sites
 
   usePolling(() => {
     void sites.reload()
@@ -28,9 +32,9 @@ export function DashboardPage() {
       <div className="page-head">
         <div>
           <h1>Dashboard</h1>
-          <p className="muted">Refreshes every minute.</p>
+          <p className="muted">{count} of {meta.max_sites} sites · checks every {meta.intervals[0]} min or more · refreshes every minute.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setAdding(true)}>Add site</button>
+        <button className="btn btn-primary" onClick={() => setAdding(true)} disabled={atLimit} title={atLimit ? `You can monitor up to ${meta.max_sites} sites` : undefined}>Add site</button>
       </div>
 
       {summary.data && <SummaryTiles summary={summary.data} />}
@@ -40,7 +44,7 @@ export function DashboardPage() {
 
       {adding && (
         <Modal title="Add a site" onClose={() => setAdding(false)}>
-          <SiteForm onSubmit={addSite} onCancel={() => setAdding(false)} />
+          <SiteForm intervals={meta.intervals} defaultInterval={meta.default_interval} onSubmit={addSite} onCancel={() => setAdding(false)} />
         </Modal>
       )}
     </>
