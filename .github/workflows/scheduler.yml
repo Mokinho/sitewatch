@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
-      API_URL: ${{ vars.SITEWATCH_API_URL || 'https://sitewatch-api.onrender.com/api' }}
+      API_URL: ${{ vars.SITEWATCH_API_URL || 'https://sitewatch-api-mfs9.onrender.com/api' }}
     steps:
       - name: Call /cron/run (retries while the free server wakes up)
         run: |

@@ -36,7 +36,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_API_URL: ${{ vars.SITEWATCH_API_URL || 'https://sitewatch-api.onrender.com/api' }}
+          VITE_API_URL: ${{ vars.SITEWATCH_API_URL || 'https://sitewatch-api-mfs9.onrender.com/api' }}
 
       - uses: actions/configure-pages@v6
 
